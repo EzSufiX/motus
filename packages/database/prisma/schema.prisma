@@ -1,0 +1,522 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// CORE USER MODEL
+// ============================================================
+// Supabase Auth manages authentication, but we extend it with our user profiles
+model Profile {
+  id            String    @id @default(uuid())
+  userId        String    @unique // References Supabase auth.users.id
+  email         String
+  firstName     String?
+  lastName      String?
+  role          UserRole  @default(ATHLETE)
+  status        Status    @default(ACTIVE)
+  avatarUrl     String?
+  phoneNumber   String?
+  dateOfBirth   DateTime?
+
+  // Organization and Team relations
+  organizationId String?
+  teamId         String?
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  team           Team? @relation(fields: [teamId], references: [id])
+
+  // Training relations
+  trainingPlansAsCoach  TrainingPlan[] @relation("CoachTrainingPlans")
+  trainingPlansAsAthlete TrainingPlan[] @relation("AthleteTrainingPlans")
+  trainingSessionsAsCoach  TrainingSession[] @relation("CoachTrainingSessions")
+  trainingSessionsAsAthlete TrainingSession[] @relation("AthleteTrainingSessions")
+
+  // Template relations
+  exerciseTemplates  ExerciseTemplate[]
+  trainingPlanTemplates TrainingPlanTemplate[]
+
+  // AI and Notifications
+  aiConversations AIConversation[]
+  notifications   Notification[]
+
+  // Subscription
+  subscription Subscription?
+
+  @@index([userId])
+  @@index([role])
+  @@index([status])
+  @@index([organizationId])
+  @@index([teamId])
+}
+
+// ============================================================
+// ORGANIZATION MODEL
+// ============================================================
+model Organization {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String?
+  logoUrl     String?
+  websiteUrl  String?
+  status      Status   @default(ACTIVE)
+
+  // Subscription and billing
+  subscriptionTier SubscriptionTier @default(FREE)
+  subscriptionExpiresAt DateTime?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  profiles   Profile[]
+  teams      Team[]
+  subscription Subscription?
+
+  @@index([slug])
+  @@index([status])
+  @@index([subscriptionTier])
+}
+
+// ============================================================
+// TEAM MODEL
+// ============================================================
+model Team {
+  id             String   @id @default(uuid())
+  name           String
+  slug           String
+  description    String?
+  logoUrl        String?
+  organizationId String
+  status         Status   @default(ACTIVE)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  profiles       Profile[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+  @@index([status])
+}
+
+// ============================================================
+// TRAINING PLAN MODEL
+// ============================================================
+model TrainingPlan {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  duration    Int      // in weeks
+  status      Status   @default(ACTIVE)
+
+  coachId     String
+  athleteId   String
+
+  // Plan structure
+  sessionsPerWeek Int
+  totalSessions  Int
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  coach   Profile @relation("CoachTrainingPlans", fields: [coachId], references: [id])
+  athlete Profile @relation("AthleteTrainingPlans", fields: [athleteId], references: [id])
+  sessions TrainingSession[]
+
+  @@index([coachId])
+  @@index([athleteId])
+  @@index([status])
+}
+
+// ============================================================
+// TRAINING SESSION MODEL
+// ============================================================
+model TrainingSession {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  duration    Int      // in minutes
+  status      TrainingSessionStatus @default(SCHEDULED)
+
+  coachId     String
+  athleteId   String
+  planId      String?
+
+  scheduledAt DateTime
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  // Performance metrics
+  notes       String?
+  rating      Int?     // 1-5 scale
+  intensity   Int?     // 1-10 scale
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  coach   Profile @relation("CoachTrainingSessions", fields: [coachId], references: [id])
+  athlete Profile @relation("AthleteTrainingSessions", fields: [athleteId], references: [id])
+  plan    TrainingPlan? @relation(fields: [planId], references: [id])
+  exercises SessionExercise[]
+
+  @@index([coachId])
+  @@index([athleteId])
+  @@index([planId])
+  @@index([scheduledAt])
+  @@index([status])
+}
+
+// ============================================================
+// SESSION EXERCISE MODEL
+// ============================================================
+model SessionExercise {
+  id         String   @id @default(uuid())
+  sessionId  String
+  exerciseTemplateId String?
+
+  name       String
+  description String?
+
+  // Exercise parameters
+  sets       Int
+  reps       Int?
+  weight     Decimal? @db.Decimal(10, 2) // in kg
+  duration   Int?     // in seconds
+  distance   Decimal? @db.Decimal(10, 2) // in meters
+  restTime   Int      // in seconds
+
+  // Actual performance
+  actualSets    Int?
+  actualReps    Int?
+  actualWeight  Decimal? @db.Decimal(10, 2)
+  actualDuration Int?
+  actualDistance Decimal? @db.Decimal(10, 2)
+
+  notes      String?
+  orderIndex Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  session           TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exerciseTemplate  ExerciseTemplate? @relation(fields: [exerciseTemplateId], references: [id])
+
+  @@index([sessionId])
+  @@index([exerciseTemplateId])
+}
+
+// ============================================================
+// EXERCISE TEMPLATE MODEL
+// ============================================================
+model ExerciseTemplate {
+  id            String   @id @default(uuid())
+  name          String
+  type          ExerciseType
+  description   String?
+  instructions  String?  // Step-by-step instructions
+  videoUrl      String?
+  imageUrl      String?
+
+  muscleGroups  String[] // Array of muscle group strings
+  equipment     String[] // Array of equipment strings
+  difficulty    Difficulty @default(INTERMEDIATE)
+
+  defaultSets   Int
+  defaultReps   Int?
+  defaultWeight Decimal? @db.Decimal(10, 2)
+  defaultDuration Int?
+  defaultRestTime Int
+
+  createdBy     String
+  isPublic      Boolean  @default(false)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  creator Profile @relation(fields: [createdBy], references: [id])
+  sessionExercises SessionExercise[]
+
+  @@index([type])
+  @@index([difficulty])
+  @@index([createdBy])
+  @@index([isPublic])
+}
+
+// ============================================================
+// TRAINING PLAN TEMPLATE MODEL
+// ============================================================
+model TrainingPlanTemplate {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  duration    Int      // in weeks
+  sessionsPerWeek Int
+  totalSessions  Int
+
+  exercises   Json     // Array of session configurations
+  goals       String[] // Array of fitness goals
+
+  difficulty  Difficulty @default(INTERMEDIATE)
+  category    String?  // e.g., "Strength", "Endurance", "Weight Loss"
+
+  createdBy   String
+  isPublic    Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  creator Profile @relation(fields: [createdBy], references: [id])
+
+  @@index([difficulty])
+  @@index([category])
+  @@index([createdBy])
+  @@index([isPublic])
+}
+
+// ============================================================
+// AI CONVERSATION MODEL
+// ============================================================
+model AIConversation {
+  id        String   @id @default(uuid())
+  userId    String
+
+  title     String?
+  context   String?  // Conversation context (e.g., "Workout Planning")
+  status    ConversationStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AIMessage[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ============================================================
+// AI MESSAGE MODEL
+// ============================================================
+model AIMessage {
+  id             String   @id @default(uuid())
+  conversationId String
+  role           MessageRole
+  content        String
+  metadata       Json?    // Additional data (tokens, model, etc.)
+
+  createdAt      DateTime @default(now())
+
+  // Relations
+  conversation AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([createdAt])
+}
+
+// ============================================================
+// NOTIFICATION MODEL
+// ============================================================
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+
+  type      NotificationType
+  title     String
+  message   String
+  data      Json?    // Additional notification data
+
+  read      Boolean  @default(false)
+  readAt    DateTime?
+
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+
+  // Relations
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([read])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ============================================================
+// SUBSCRIPTION MODEL
+// ============================================================
+model Subscription {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  organizationId String?  @unique
+
+  tier           SubscriptionTier
+  status         SubscriptionStatus @default(ACTIVE)
+
+  // Billing
+  price          Decimal  @db.Decimal(10, 2)
+  currency       String   @default("USD")
+  billingCycle   BillingCycle @default(MONTHLY)
+
+  // Dates
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAt           DateTime?
+  canceledAt         DateTime?
+
+  // Payment
+  paymentMethodId String?
+  lastPaymentAt   DateTime?
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  user         Profile @relation(fields: [userId], references: [id])
+  organization Organization? @relation(fields: [organizationId], references: [id])
+
+  @@index([userId])
+  @@index([organizationId])
+  @@index([status])
+  @@index([currentPeriodEnd])
+}
+
+// ============================================================
+// ANALYTICS EVENT MODEL
+// ============================================================
+model AnalyticsEvent {
+  id        String   @id @default(uuid())
+  userId    String?
+
+  eventType String
+  eventName String
+  properties Json?    // Event properties
+
+  // Context
+  platform  Platform
+  appVersion String?
+
+  // Session tracking
+  sessionId String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([eventType])
+  @@index([eventName])
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+enum UserRole {
+  ADMIN
+  COACH
+  ATHLETE
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+  PENDING
+  COMPLETED
+  CANCELLED
+  ARCHIVED
+}
+
+enum TrainingSessionStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  MISSED
+}
+
+enum ExerciseType {
+  STRENGTH
+  CARDIO
+  FLEXIBILITY
+  BALANCE
+  ENDURANCE
+  POWER
+  SPEED
+  AGILITY
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum ConversationStatus {
+  ACTIVE
+  ARCHIVED
+  DELETED
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum NotificationType {
+  WORKOUT_SCHEDULED
+  WORKOUT_REMINDER
+  WORKOUT_COMPLETED
+  PLAN_ASSIGNED
+  MESSAGE_RECEIVED
+  ACHIEVEMENT_UNLOCKED
+  SUBSCRIPTION_EXPIRING
+  SUBSCRIPTION_RENEWED
+  SYSTEM_UPDATE
+}
+
+enum SubscriptionTier {
+  FREE
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+  TRIALING
+}
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum Platform {
+  WEB
+  MOBILE_IOS
+  MOBILE_ANDROID
+}

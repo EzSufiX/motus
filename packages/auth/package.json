@@ -1,0 +1,24 @@
+{
+  "name": "@motus/auth",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint . --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "@motus/database": "*",
+    "@motus/types": "*",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "@motus/config": "*",
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.0",
+    "typescript": "^5.3.0"
+  }
+}

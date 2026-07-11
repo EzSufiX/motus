@@ -1,0 +1,16 @@
+{
+  "name": "@motus/types",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint . --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@motus/config": "*",
+    "typescript": "^5.3.0"
+  }
+}
