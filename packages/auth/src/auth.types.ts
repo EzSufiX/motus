@@ -24,7 +24,7 @@ export interface RegisterCredentials {
   password: string;
   firstName: string;
   lastName: string;
-  role: 'athlete' | 'coach';
+  role: 'admin' | 'athlete' | 'coach';
 }
 
 export interface AuthError {
