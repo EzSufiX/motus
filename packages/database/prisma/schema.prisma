@@ -54,11 +54,11 @@ model Profile {
   // Subscription
   subscription Subscription?
 
-  @@index([userId])
   @@index([role])
   @@index([status])
   @@index([organizationId])
   @@index([teamId])
+  @@index([email])
 }
 
 // ============================================================
@@ -85,7 +85,6 @@ model Organization {
   teams      Team[]
   subscription Subscription?
 
-  @@index([slug])
   @@index([status])
   @@index([subscriptionTier])
 }
@@ -358,6 +357,7 @@ model Notification {
   @@index([read])
   @@index([type])
   @@index([createdAt])
+  @@index([expiresAt])
 }
 
 // ============================================================
@@ -393,8 +393,6 @@ model Subscription {
   user         Profile @relation(fields: [userId], references: [id])
   organization Organization? @relation(fields: [organizationId], references: [id])
 
-  @@index([userId])
-  @@index([organizationId])
   @@index([status])
   @@index([currentPeriodEnd])
 }
