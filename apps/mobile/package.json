@@ -13,6 +13,7 @@
     "build": "expo export"
   },
   "dependencies": {
+    "@expo/vector-icons": "^14.1.0",
     "@motus/types": "*",
     "@motus/ui": "*",
     "@motus/utils": "*",
