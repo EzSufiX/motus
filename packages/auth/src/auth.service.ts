@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import type { AuthUser, AuthSession, LoginCredentials, RegisterCredentials, AuthError } from './auth.types';
+import type { AuthSession, LoginCredentials, RegisterCredentials, AuthError } from './auth.types';
 import { prisma, Profile } from '@motus/database';
 
 export class AuthService {
@@ -62,7 +62,10 @@ export class AuthService {
    * Get current session
    */
   async getSession(): Promise<AuthSession | null> {
-    const { data: { session }, error } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.getSession();
 
     if (error || !session) {
       return null;
@@ -80,7 +83,10 @@ export class AuthService {
    * Refresh session
    */
   async refreshSession(): Promise<AuthSession | null> {
-    const { data: { session }, error } = await supabase.auth.refreshSession();
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.refreshSession();
 
     if (error || !session) {
       return null;
@@ -137,10 +143,7 @@ export class AuthService {
   /**
    * Create user profile in database
    */
-  private async createProfile(
-    userId: string,
-    credentials: RegisterCredentials
-  ): Promise<Profile> {
+  private async createProfile(userId: string, credentials: RegisterCredentials): Promise<Profile> {
     return await prisma.profile.create({
       data: {
         userId,
@@ -155,11 +158,7 @@ export class AuthService {
   /**
    * Build auth session from Supabase user and profile
    */
-  private buildSession(
-    supabaseUser: any,
-    profile: Profile,
-    accessToken: string
-  ): AuthSession {
+  private buildSession(supabaseUser: any, profile: Profile, accessToken: string): AuthSession {
     return {
       user: {
         id: profile.id,

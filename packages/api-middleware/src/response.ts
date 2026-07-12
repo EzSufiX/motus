@@ -48,7 +48,7 @@ export function paginatedResponse<T>(
   total: number
 ): NextResponse<ApiResponse<T[]>> {
   const hasMore = page * limit < total;
-  
+
   return successResponse(data, {
     page,
     limit,
@@ -57,9 +57,7 @@ export function paginatedResponse<T>(
   });
 }
 
-export function createdResponse<T>(
-  data: T
-): NextResponse<ApiResponse<T>> {
+export function createdResponse<T>(data: T): NextResponse<ApiResponse<T>> {
   return successResponse(data, undefined, 201);
 }
 
@@ -79,11 +77,13 @@ export function forbiddenResponse(): NextResponse<ApiResponse> {
   return errorResponse('Forbidden', 'FORBIDDEN', 403);
 }
 
-export function conflictResponse(message: string = 'Resource already exists'): NextResponse<ApiResponse> {
+export function conflictResponse(
+  message: string = 'Resource already exists'
+): NextResponse<ApiResponse> {
   return errorResponse(message, 'CONFLICT', 409);
 }
 
-export function validationErrorResponse(errors: any): NextResponse<ApiResponse> {
+export function validationErrorResponse(_errors: any): NextResponse<ApiResponse> {
   return errorResponse('Validation failed', 'VALIDATION_ERROR', 400);
 }
 
