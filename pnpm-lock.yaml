@@ -256,6 +256,9 @@ importers:
       '@motus/types':
         specifier: '*'
         version: link:../types
+      '@motus/utils':
+        specifier: '*'
+        version: link:../utils
       '@supabase/supabase-js':
         specifier: ^2.39.0
         version: 2.110.2

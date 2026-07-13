@@ -1,9 +1,11 @@
+import type { UserRole } from '@motus/types';
+
 export interface AuthUser {
   id: string;
   email: string;
   firstName?: string;
   lastName?: string;
-  role: 'admin' | 'coach' | 'athlete';
+  role: UserRole;
   avatarUrl?: string;
 }
 
@@ -24,10 +26,20 @@ export interface RegisterCredentials {
   password: string;
   firstName: string;
   lastName: string;
-  role: 'admin' | 'athlete' | 'coach';
+  role: UserRole;
 }
 
 export interface AuthError {
   message: string;
   code?: string;
+}
+
+export class AuthServiceError extends Error {
+  code?: string;
+
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'AuthServiceError';
+    this.code = code;
+  }
 }
