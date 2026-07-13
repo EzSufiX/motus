@@ -53,8 +53,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Type check
-        run: pnpm --filter @motus/types exec tsc --noEmit
-        continue-on-error: true
+        run: pnpm typecheck
 
   build:
     name: Build
