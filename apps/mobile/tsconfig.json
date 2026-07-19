@@ -2,7 +2,13 @@
   "extends": "@motus/config/tsconfig.json",
   "compilerOptions": {
     "jsx": "react-native",
-    "strict": true
+    "strict": true,
+    "baseUrl": ".",
+    "typeRoots": ["./node_modules/@types"],
+    "paths": {
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"]
+    }
   },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules"]
