@@ -2,6 +2,16 @@
 
 A monorepo for the Motus fitness platform, featuring a React Native mobile app and Next.js dashboards for coaches and admins.
 
+## Pilot MVP
+
+Motus lets a coach assign a workout and see whether the athlete completed it.
+
+1. A coach signs in to the web dashboard, selects a linked athlete, and assigns a dated workout with exercises, sets, and reps.
+2. The athlete signs in to the mobile app, opens the assigned workout, and marks it complete with an optional note.
+3. The coach sees the updated status, completion time, and note in the dashboard.
+
+For the pilot, provision accounts and coach–athlete links manually. Verify on a deployed coach dashboard and an Expo device that the result survives a reload, repeated completion keeps one recorded result, and unrelated accounts cannot read or update the workout. Billing, AI, notifications, analytics, and a full admin dashboard can follow the pilot.
+
 ## Tech Stack
 
 - **Monorepo Management**: Turborepo
@@ -35,7 +45,7 @@ motus/
 
 ## Prerequisites
 
-- Node.js >= 18.0.0
+- Node.js 22 (see `.nvmrc`)
 - pnpm >= 8.0.0
 
 ## Installation
