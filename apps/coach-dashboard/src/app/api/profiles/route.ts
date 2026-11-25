@@ -1,17 +1,20 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@motus/database';
+import { authService, type RegisterCredentials } from '@motus/auth';
 import { withAuth, withLogging, withRateLimit } from '@motus/api-middleware';
-import { 
-  successResponse, 
-  errorResponse, 
+import {
+  successResponse,
+  errorResponse,
   paginatedResponse,
-  notFoundResponse 
+  notFoundResponse,
 } from '@motus/api-middleware';
+
+const VALID_ROLES: RegisterCredentials['role'][] = ['admin', 'coach', 'athlete'];
 
 // GET /api/profiles - List all profiles (admin only)
 export async function GET(request: NextRequest) {
   const logger = withLogging(request);
-  
+
   try {
     // Authentication
     const authResult = await withAuth(request, ['admin']);
@@ -65,7 +68,7 @@ export async function GET(request: NextRequest) {
 // POST /api/profiles - Create a new profile (admin only)
 export async function POST(request: NextRequest) {
   const logger = withLogging(request);
-  
+
   try {
     // Authentication
     const authResult = await withAuth(request, ['admin']);
@@ -82,24 +85,38 @@ export async function POST(request: NextRequest) {
     }
 
     const body = (await request.json()) as any;
-    
+
     // Validate input
-    if (!body.email || !body.firstName || !body.lastName || !body.role) {
+    if (!body.email || !body.password || !body.firstName || !body.lastName || !body.role) {
       logger.complete(400, 'Missing required fields');
       return errorResponse('Missing required fields', 'VALIDATION_ERROR', 400);
     }
 
-    // Create profile
-    const profile = await prisma.profile.create({
+    if (!VALID_ROLES.includes(body.role)) {
+      logger.complete(400, 'Invalid role');
+      return errorResponse('Invalid role', 'VALIDATION_ERROR', 400);
+    }
+
+    // Profile.userId must reference a real Supabase auth.users record, so we
+    // provision the Supabase user first and let authService create the
+    // linked Profile row with the correct userId.
+    const session = await authService.signUp({
+      email: body.email,
+      password: body.password,
+      firstName: body.firstName,
+      lastName: body.lastName,
+      role: body.role,
+    });
+
+    // Apply admin-only fields (organization/team assignment, contact info)
+    // that the self-service registration flow doesn't set.
+    const profile = await prisma.profile.update({
+      where: { id: session.user.id },
       data: {
-        email: body.email,
-        firstName: body.firstName,
-        lastName: body.lastName,
-        role: body.role,
-        phoneNumber: body.phoneNumber,
-        dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : null,
-        organizationId: body.organizationId,
-        teamId: body.teamId,
+        phoneNumber: body.phoneNumber ?? undefined,
+        dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : undefined,
+        organizationId: body.organizationId ?? undefined,
+        teamId: body.teamId ?? undefined,
       },
       include: {
         organization: true,

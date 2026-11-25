@@ -20,7 +20,7 @@ export const Input: React.FC<InputProps> = ({
 }) => {
   return (
     <TextInput
-      style={[styles.input, style]}
+      style={[styles.input, style, textStyle]}
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}

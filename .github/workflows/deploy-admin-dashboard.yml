@@ -7,6 +7,10 @@ on:
       - 'apps/admin-dashboard/**'
       - 'packages/**'
 
+concurrency:
+  group: deploy-admin-dashboard-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   deploy:
     name: Deploy to Vercel
@@ -23,14 +27,22 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version-file: '.nvmrc'
           cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Cache Turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-deploy-admin-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            turbo-${{ runner.os }}-deploy-admin-
+
       - name: Build admin dashboard
-        run: pnpm --filter motus-admin-dashboard build
+        run: pnpm turbo run build --filter=motus-admin-dashboard
 
       - name: Deploy to Vercel
         uses: amondnet/vercel-action@v25
