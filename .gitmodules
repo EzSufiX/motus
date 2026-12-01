@@ -1,0 +1,79 @@
+[submodule "anthropics/skills"]
+	path = tools/skill-sources/anthropics/skills
+	url = https://github.com/anthropics/skills.git
+	shallow = true
+[submodule "Leonxlnx/taste-skill"]
+	path = tools/skill-sources/Leonxlnx/taste-skill
+	url = https://github.com/Leonxlnx/taste-skill.git
+	shallow = true
+[submodule "heydamir/unslop"]
+	path = tools/skill-sources/heydamir/unslop
+	url = https://github.com/heydamir/unslop.git
+	shallow = true
+[submodule "obra/superpowers"]
+	path = tools/skill-sources/obra/superpowers
+	url = https://github.com/obra/superpowers.git
+	shallow = true
+[submodule "DivikWu/product-requirement-craft"]
+	path = tools/skill-sources/DivikWu/product-requirement-craft
+	url = https://github.com/DivikWu/product-requirement-craft.git
+	shallow = true
+[submodule "buildatscale-tv/claude-code-plugins"]
+	path = tools/skill-sources/buildatscale-tv/claude-code-plugins
+	url = https://github.com/buildatscale-tv/claude-code-plugins.git
+	shallow = true
+[submodule "kajisho5/ffmpeg-skill"]
+	path = tools/skill-sources/kajisho5/ffmpeg-skill
+	url = https://github.com/kajisho5/ffmpeg-skill.git
+	shallow = true
+[submodule "expo/skills"]
+	path = tools/skill-sources/expo/skills
+	url = https://github.com/expo/skills.git
+	shallow = true
+[submodule "callstackincubator/agent-skills"]
+	path = tools/skill-sources/callstackincubator/agent-skills
+	url = https://github.com/callstackincubator/agent-skills.git
+	shallow = true
+[submodule "vercel-labs/agent-skills"]
+	path = tools/skill-sources/vercel-labs/agent-skills
+	url = https://github.com/vercel-labs/agent-skills.git
+	shallow = true
+[submodule "vercel-labs/next-skills"]
+	path = tools/skill-sources/vercel-labs/next-skills
+	url = https://github.com/vercel-labs/next-skills.git
+	shallow = true
+[submodule "nextlevelbuilder/ui-ux-pro-max-skill"]
+	path = tools/skill-sources/nextlevelbuilder/ui-ux-pro-max-skill
+	url = https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git
+	shallow = true
+[submodule "pbakaus/impeccable"]
+	path = tools/skill-sources/pbakaus/impeccable
+	url = https://github.com/pbakaus/impeccable.git
+	shallow = true
+[submodule "jakubkrehel/make-interfaces-feel-better"]
+	path = tools/skill-sources/jakubkrehel/make-interfaces-feel-better
+	url = https://github.com/jakubkrehel/make-interfaces-feel-better.git
+	shallow = true
+[submodule "remotion-dev/skills"]
+	path = tools/skill-sources/remotion-dev/skills
+	url = https://github.com/remotion-dev/skills.git
+	shallow = true
+[submodule "openai/skills"]
+	path = tools/skill-sources/openai/skills
+	url = https://github.com/openai/skills.git
+	shallow = true
+[submodule "jakubantalik/transitions-dev"]
+	path = tools/skill-sources/jakubantalik/transitions-dev
+	url = https://github.com/jakubantalik/transitions-dev.git
+	shallow = true
+[submodule "EL4CTEO/blender-skills"]
+	path = tools/skill-sources/EL4CTEO/blender-skills
+	url = https://github.com/EL4CTEO/blender-skills.git
+	shallow = true
+[submodule "supabase/agent-skills"]
+	path = tools/skill-sources/supabase/agent-skills
+	url = https://github.com/supabase/agent-skills.git
+	shallow = true
+[submodule ".agents/skills/gstack"]
+	path = .agents/skills/gstack
+	url = https://github.com/garrytan/gstack.git

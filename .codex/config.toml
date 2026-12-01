@@ -1,0 +1,11 @@
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["--yes", "@playwright/mcp@0.0.86", "--headless", "--isolated"]
+
+[mcp_servers.twenty_first]
+url = "https://21st.dev/api/mcp"
+env_http_headers = { "x-api-key" = "TWENTY_FIRST_API_KEY" }
+enabled = false
